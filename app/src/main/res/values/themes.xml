@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.ResumaMP3" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/resuma_surface</item>
+        <item name="android:statusBarColor">@color/resuma_surface</item>
+        <item name="android:navigationBarColor">@color/resuma_low</item>
+    </style>
+
+    <color name="resuma_surface">#110E14</color>
+    <color name="resuma_low">#18141D</color>
+</resources>

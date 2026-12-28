@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Outer subtle concentric acoustic ripple rings -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#2ED8B4FE"
+        android:strokeWidth="1.6"
+        android:pathData="M54,18 A36,36 0 1,0 54,90 A36,36 0 1,0 54,18 Z" />
+
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#59D8B4FE"
+        android:strokeWidth="2.0"
+        android:pathData="M54,25 A29,29 0 1,0 54,83 A29,29 0 1,0 54,25 Z" />
+
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#99D8B4FE"
+        android:strokeWidth="2.4"
+        android:pathData="M54,32 A22,22 0 1,0 54,76 A22,22 0 1,0 54,32 Z" />
+
+    <!-- Central lavender glow disc -->
+    <path
+        android:fillColor="#D8B4FE"
+        android:pathData="M54,37 A17,17 0 1,0 54,71 A17,17 0 1,0 54,37 Z" />
+
+    <!-- Crisp Play / Resume symbol in On-Primary deep violet -->
+    <path
+        android:fillColor="#1F0D33"
+        android:pathData="M48.5,45.5 L63.5,54 L48.5,62.5 Z" />
+</vector>
