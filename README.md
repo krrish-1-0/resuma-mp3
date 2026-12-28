@@ -1,8 +1,9 @@
 # Resuma — Offline Resume-First Android Audio Player
 
-A Material 3 **Tonal Dark & Waveform UX** Android MP3/audio player built with Kotlin, Jetpack Compose, and Jetpack Media3.
+A Material 3 **Tonal Dark & Waveform UX** Android MP3/audio player built with Kotlin, Jetpack Compose, and Jetpack Media3, complete with a built-in **GitHub Releases + `version.json` Auto-Update System**.
 
-## Highlights (v2.0 — Tonal Dark Redesign)
+## Highlights (v2.1.0)
+- **Built-In Auto-Update System (Android 7–15 / API 24–35):** Silently checks `version.json` (with GitHub Releases API fallback) on launch, shows a Tonal Dark update dialog with release notes and live download progress, handles `REQUEST_INSTALL_PACKAGES` permission smoothly on Android 8+, and installs via `FileProvider`—plus a manual **Check for Updates** card in Settings and a `.github/workflows/release-apk.yml` auto-release workflow.
 - **Material 3 Tonal Dark Design System (WCAG AA):** Crafted around `#110E14` Surface, `#18141D` Low, `#211B28` Container, `#2B2434` High, and `#D8B4FE` Lavender Primary tokens, paired with a custom concentric-ripple adaptive launcher icon.
 - **Interactive Waveform UX:** Tap or drag directly on deterministic audio waveforms in both the Home Resume Hero card and the full-screen Now Playing view.
 - **Concentric Ripple Now Playing:** Full-screen player with animated concentric acoustic ripple artwork, Shuffle, Repeat (Off / All / One), configurable ±10s/15s/30s/60s skip, and a bottom utility pill for Playback Speed, Sleep Timer, Bookmarks, and Up Next Queue.

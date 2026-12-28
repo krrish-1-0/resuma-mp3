@@ -144,6 +144,7 @@ class AudioRepository(
     suspend fun setAutoRewindSeconds(seconds: Int) = prefsStore.setAutoRewindSeconds(seconds)
     suspend fun setAutoPlayOnLaunch(enabled: Boolean) = prefsStore.setAutoPlayOnLaunch(enabled)
     suspend fun setDarkThemeMode(mode: String) = prefsStore.setDarkThemeMode(mode)
+    suspend fun setAutoCheckUpdates(enabled: Boolean) = prefsStore.setAutoCheckUpdates(enabled)
     suspend fun addCustomSafTreeUri(uriString: String) {
         prefsStore.addCustomSafTreeUri(uriString)
         refreshLibrary()

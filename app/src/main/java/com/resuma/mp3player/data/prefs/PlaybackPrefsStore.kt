@@ -21,6 +21,7 @@ data class UserPrefs(
     val autoRewindSeconds: Int = 2,
     val autoPlayOnLaunch: Boolean = false,
     val darkThemeMode: String = "DARK", // DARK, SYSTEM, LIGHT
+    val autoCheckUpdates: Boolean = true,
     val customSafTreeUris: Set<String> = emptySet()
 )
 
@@ -33,6 +34,7 @@ class PlaybackPrefsStore(private val context: Context) {
         val AUTO_REWIND_SECONDS = intPreferencesKey("auto_rewind_seconds")
         val AUTO_PLAY_ON_LAUNCH = booleanPreferencesKey("auto_play_on_launch")
         val DARK_THEME_MODE = stringPreferencesKey("dark_theme_mode")
+        val AUTO_CHECK_UPDATES = booleanPreferencesKey("auto_check_updates")
         val CUSTOM_SAF_TREES = stringSetPreferencesKey("custom_saf_trees")
     }
 
@@ -44,6 +46,7 @@ class PlaybackPrefsStore(private val context: Context) {
             autoRewindSeconds = p[Keys.AUTO_REWIND_SECONDS] ?: 2,
             autoPlayOnLaunch = p[Keys.AUTO_PLAY_ON_LAUNCH] ?: false,
             darkThemeMode = p[Keys.DARK_THEME_MODE] ?: "DARK",
+            autoCheckUpdates = p[Keys.AUTO_CHECK_UPDATES] ?: true,
             customSafTreeUris = p[Keys.CUSTOM_SAF_TREES] ?: emptySet()
         )
     }
@@ -71,6 +74,10 @@ class PlaybackPrefsStore(private val context: Context) {
 
     suspend fun setDarkThemeMode(mode: String) {
         context.dataStore.edit { it[Keys.DARK_THEME_MODE] = mode }
+    }
+
+    suspend fun setAutoCheckUpdates(enabled: Boolean) {
+        context.dataStore.edit { it[Keys.AUTO_CHECK_UPDATES] = enabled }
     }
 
     suspend fun addCustomSafTreeUri(uriString: String) {

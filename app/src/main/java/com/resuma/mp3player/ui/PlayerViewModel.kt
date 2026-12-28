@@ -12,6 +12,7 @@ import androidx.media3.common.Player
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionCommand
 import androidx.media3.session.SessionToken
+import com.resuma.mp3player.BuildConfig
 import com.resuma.mp3player.ResumaApp
 import com.resuma.mp3player.data.local.AudioTrackEntity
 import com.resuma.mp3player.data.local.BookmarkEntity
@@ -20,6 +21,11 @@ import com.resuma.mp3player.data.repository.FolderSummary
 import com.resuma.mp3player.player.CustomMediaCommands
 import com.resuma.mp3player.player.PlaybackService
 import com.resuma.mp3player.player.toMediaItem
+import com.resuma.mp3player.update.AppUpdater
+import com.resuma.mp3player.update.InstallTriggerResult
+import com.resuma.mp3player.update.UpdateCheckResult
+import com.resuma.mp3player.update.UpdateInfo
+import java.io.File
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -34,6 +40,17 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.guava.await
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+
+data class UpdateUiState(
+    val isChecking: Boolean = false,
+    val availableUpdate: UpdateInfo? = null,
+    val isDownloading: Boolean = false,
+    val downloadProgress: Float = 0f,
+    val downloadedApk: File? = null,
+    val needsInstallPermission: Boolean = false,
+    val statusMessage: String? = null,
+    val showDialog: Boolean = false
+)
 
 data class PlaybackUiState(
     val currentTrack: AudioTrackEntity? = null,
@@ -58,6 +75,7 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
     private var tickerJob: Job? = null
     private var sleepTimerJob: Job? = null
     private var restoredOnLaunch = false
+    private var checkedUpdatesOnLaunch = false
 
     val prefs: StateFlow<UserPrefs> = repo.prefsFlow.stateIn(
         viewModelScope, SharingStarted.WhileSubscribed(5_000), UserPrefs()
@@ -78,6 +96,9 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
     private val _playback = MutableStateFlow(PlaybackUiState())
     val playback: StateFlow<PlaybackUiState> = _playback.asStateFlow()
 
+    private val _updateState = MutableStateFlow(UpdateUiState())
+    val updateState: StateFlow<UpdateUiState> = _updateState.asStateFlow()
+
     private val currentTrackIdFlow = MutableStateFlow<Long?>(null)
 
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -87,6 +108,15 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
 
     init {
         connectMediaController()
+        viewModelScope.launch {
+            if (!checkedUpdatesOnLaunch) {
+                checkedUpdatesOnLaunch = true
+                val p = repo.getPrefsOnce()
+                if (p.autoCheckUpdates) {
+                    checkForUpdates(manual = false)
+                }
+            }
+        }
     }
 
     private fun connectMediaController() {
@@ -428,6 +458,119 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
 
     fun updateDarkThemeMode(mode: String) {
         viewModelScope.launch { repo.setDarkThemeMode(mode) }
+    }
+
+    fun updateAutoCheckUpdates(enabled: Boolean) {
+        viewModelScope.launch { repo.setAutoCheckUpdates(enabled) }
+    }
+
+    fun checkForUpdates(manual: Boolean = true) {
+        if (_updateState.value.isChecking || _updateState.value.isDownloading) return
+        viewModelScope.launch {
+            _updateState.update {
+                it.copy(
+                    isChecking = true,
+                    statusMessage = if (manual) "Checking GitHub Releases..." else it.statusMessage
+                )
+            }
+            when (val res = AppUpdater.checkForUpdate(BuildConfig.VERSION_CODE, BuildConfig.VERSION_NAME)) {
+                is UpdateCheckResult.Available -> {
+                    _updateState.update {
+                        it.copy(
+                            isChecking = false,
+                            availableUpdate = res.info,
+                            showDialog = true,
+                            statusMessage = "Update v${res.info.versionName} available"
+                        )
+                    }
+                }
+                UpdateCheckResult.UpToDate -> {
+                    _updateState.update {
+                        it.copy(
+                            isChecking = false,
+                            availableUpdate = null,
+                            statusMessage = if (manual) "You're on the latest version (v${BuildConfig.VERSION_NAME})" else null
+                        )
+                    }
+                }
+                is UpdateCheckResult.Error -> {
+                    _updateState.update {
+                        it.copy(
+                            isChecking = false,
+                            statusMessage = if (manual) res.message else null
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    fun downloadAndInstallUpdate() {
+        val info = _updateState.value.availableUpdate ?: return
+        if (_updateState.value.isDownloading) return
+        viewModelScope.launch {
+            _updateState.update {
+                it.copy(
+                    isDownloading = true,
+                    downloadProgress = 0f,
+                    needsInstallPermission = false,
+                    statusMessage = "Downloading v${info.versionName}..."
+                )
+            }
+            val result = runCatching {
+                AppUpdater.downloadApk(getApplication(), info) { progress ->
+                    _updateState.update { it.copy(downloadProgress = progress) }
+                }
+            }
+            result.onSuccess { apkFile ->
+                val installResult = AppUpdater.triggerApkInstall(getApplication(), apkFile)
+                _updateState.update {
+                    it.copy(
+                        isDownloading = false,
+                        downloadProgress = 1f,
+                        downloadedApk = apkFile,
+                        needsInstallPermission = installResult == InstallTriggerResult.NEEDS_PERMISSION,
+                        statusMessage = when (installResult) {
+                            InstallTriggerResult.STARTED -> "Installer opened for v${info.versionName}"
+                            InstallTriggerResult.NEEDS_PERMISSION -> "Allow 'Install unknown apps' for Resuma, then tap Install."
+                            InstallTriggerResult.FAILED -> "Couldn't open package installer."
+                        }
+                    )
+                }
+            }.onFailure { err ->
+                _updateState.update {
+                    it.copy(
+                        isDownloading = false,
+                        statusMessage = err.message ?: "Download failed."
+                    )
+                }
+            }
+        }
+    }
+
+    fun retryInstallDownloadedApk() {
+        val apk = _updateState.value.downloadedApk ?: return
+        val installResult = AppUpdater.triggerApkInstall(getApplication(), apk)
+        _updateState.update {
+            it.copy(
+                needsInstallPermission = installResult == InstallTriggerResult.NEEDS_PERMISSION,
+                statusMessage = when (installResult) {
+                    InstallTriggerResult.STARTED -> "Installer opened."
+                    InstallTriggerResult.NEEDS_PERMISSION -> "Enable 'Allow from this source' for Resuma."
+                    InstallTriggerResult.FAILED -> "Couldn't open package installer."
+                }
+            )
+        }
+    }
+
+    fun dismissUpdateDialog() {
+        _updateState.update { it.copy(showDialog = false) }
+    }
+
+    fun openUpdateDialog() {
+        if (_updateState.value.availableUpdate != null) {
+            _updateState.update { it.copy(showDialog = true) }
+        }
     }
 
     fun addCustomSafFolder(uri: Uri) {

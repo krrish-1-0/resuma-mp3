@@ -28,16 +28,23 @@ import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.LibraryMusic
 import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -102,6 +109,7 @@ private fun ResumaRootApp(viewModel: PlayerViewModel) {
     val allTracks by viewModel.allTracks.collectAsStateWithLifecycle()
     val recentlyPlayed by viewModel.recentlyPlayed.collectAsStateWithLifecycle()
     val bookmarks by viewModel.currentBookmarks.collectAsStateWithLifecycle()
+    val updateState by viewModel.updateState.collectAsStateWithLifecycle()
 
     val requiredPermissions = remember {
         buildList {
@@ -332,14 +340,112 @@ private fun ResumaRootApp(viewModel: PlayerViewModel) {
 
                 3 -> SettingsTab(
                     prefs = prefs,
+                    updateState = updateState,
                     hiddenFolders = folders.filter { it.isHidden },
                     onSkipSecondsChange = { viewModel.updateSkipSeconds(it) },
                     onAutoRewindChange = { viewModel.updateAutoRewindSeconds(it) },
                     onAutoPlayChange = { viewModel.updateAutoPlayOnLaunch(it) },
                     onThemeModeChange = { viewModel.updateDarkThemeMode(it) },
+                    onAutoCheckUpdatesChange = { viewModel.updateAutoCheckUpdates(it) },
+                    onCheckForUpdates = { viewModel.checkForUpdates(manual = true) },
+                    onOpenUpdateDialog = { viewModel.openUpdateDialog() },
                     onUnhideFolder = { path -> viewModel.toggleFolderHidden(path, true) }
                 )
             }
         }
+    }
+
+    val availableUpdate = updateState.availableUpdate
+    if (updateState.showDialog && availableUpdate != null) {
+        AlertDialog(
+            onDismissRequest = {
+                if (!availableUpdate.mandatory && !updateState.isDownloading) {
+                    viewModel.dismissUpdateDialog()
+                }
+            },
+            containerColor = ResumaColors.Container,
+            title = {
+                Text(
+                    text = "Resuma v${availableUpdate.versionName} Available",
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(
+                        text = availableUpdate.releaseNotes,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    if (updateState.isDownloading) {
+                        if (updateState.downloadProgress >= 0f) {
+                            LinearProgressIndicator(
+                                progress = { updateState.downloadProgress },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(6.dp)
+                                    .clip(RoundedCornerShape(3.dp)),
+                                color = MaterialTheme.colorScheme.primary,
+                                trackColor = ResumaColors.High,
+                                strokeCap = StrokeCap.Round
+                            )
+                            Text(
+                                text = "Downloading ${(updateState.downloadProgress * 100).toInt()}%",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        } else {
+                            LinearProgressIndicator(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(6.dp)
+                                    .clip(RoundedCornerShape(3.dp)),
+                                color = MaterialTheme.colorScheme.primary,
+                                trackColor = ResumaColors.High
+                            )
+                        }
+                    } else if (!updateState.statusMessage.isNullOrBlank()) {
+                        Text(
+                            text = updateState.statusMessage!!,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        if (updateState.downloadedApk != null) {
+                            viewModel.retryInstallDownloadedApk()
+                        } else {
+                            viewModel.downloadAndInstallUpdate()
+                        }
+                    },
+                    enabled = !updateState.isDownloading,
+                    shape = CircleShape,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary
+                    )
+                ) {
+                    val btnText = when {
+                        updateState.isDownloading -> "Downloading..."
+                        updateState.needsInstallPermission -> "Open Installer"
+                        updateState.downloadedApk != null -> "Install Now"
+                        else -> "Update Now"
+                    }
+                    Text(btnText, fontWeight = FontWeight.SemiBold)
+                }
+            },
+            dismissButton = {
+                if (!availableUpdate.mandatory && !updateState.isDownloading) {
+                    TextButton(onClick = { viewModel.dismissUpdateDialog() }) {
+                        Text("Later", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+            }
+        )
     }
 }

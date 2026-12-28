@@ -61,10 +61,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.resuma.mp3player.BuildConfig
 import com.resuma.mp3player.data.local.AudioTrackEntity
 import com.resuma.mp3player.data.prefs.UserPrefs
 import com.resuma.mp3player.data.repository.FolderSummary
 import com.resuma.mp3player.ui.PlaybackUiState
+import com.resuma.mp3player.ui.UpdateUiState
 import com.resuma.mp3player.ui.components.TrackRowItem
 import com.resuma.mp3player.ui.components.WaveformSeekBar
 import com.resuma.mp3player.ui.components.folderIconForName
@@ -607,11 +609,15 @@ fun AllTracksTab(
 @Composable
 fun SettingsTab(
     prefs: UserPrefs,
+    updateState: UpdateUiState,
     hiddenFolders: List<FolderSummary>,
     onSkipSecondsChange: (Int) -> Unit,
     onAutoRewindChange: (Int) -> Unit,
     onAutoPlayChange: (Boolean) -> Unit,
     onThemeModeChange: (String) -> Unit,
+    onAutoCheckUpdatesChange: (Boolean) -> Unit,
+    onCheckForUpdates: () -> Unit,
+    onOpenUpdateDialog: () -> Unit,
     onUnhideFolder: (String) -> Unit
 ) {
     val chipColors = FilterChipDefaults.filterChipColors(
@@ -745,6 +751,67 @@ fun SettingsTab(
                             colors = chipColors
                         )
                     }
+                }
+            }
+        }
+
+        item {
+            SettingsCard {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            "Auto-Update (GitHub Releases)",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Spacer(Modifier.height(2.dp))
+                        Text(
+                            "Resuma v${BuildConfig.VERSION_NAME} (build ${BuildConfig.VERSION_CODE})",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Switch(
+                        checked = prefs.autoCheckUpdates,
+                        onCheckedChange = onAutoCheckUpdatesChange,
+                        colors = SwitchDefaults.colors(
+                            checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
+                            checkedTrackColor = MaterialTheme.colorScheme.primary
+                        )
+                    )
+                }
+                if (!updateState.statusMessage.isNullOrBlank()) {
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        text = updateState.statusMessage,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = if (updateState.availableUpdate != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                Spacer(Modifier.height(12.dp))
+                Button(
+                    onClick = {
+                        if (updateState.availableUpdate != null) onOpenUpdateDialog()
+                        else onCheckForUpdates()
+                    },
+                    enabled = !updateState.isChecking && !updateState.isDownloading,
+                    shape = CircleShape,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary
+                    )
+                ) {
+                    val label = when {
+                        updateState.isChecking -> "Checking..."
+                        updateState.isDownloading -> "Downloading..."
+                        updateState.availableUpdate != null -> "Install v${updateState.availableUpdate.versionName}"
+                        else -> "Check for Updates"
+                    }
+                    Text(label, fontWeight = FontWeight.SemiBold)
                 }
             }
         }

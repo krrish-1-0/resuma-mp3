@@ -1,0 +1,10 @@
+{
+  "versionCode": 3,
+  "versionName": "2.1.0",
+  "tag": "v2.1.0",
+  "apkFileName": "Resuma-v2.1.0-debug.apk",
+  "releaseNotes": "Added built-in GitHub Releases + version.json auto-update system with live download progress, one-tap APK installer (Android 7-15), and Settings update controls.",
+  "mandatory": false,
+  "minSdk": 24,
+  "publishedAt": "2026-12-29"
+}
