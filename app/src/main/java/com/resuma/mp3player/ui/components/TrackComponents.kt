@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -38,13 +39,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.resuma.mp3player.data.local.AudioTrackEntity
 import com.resuma.mp3player.ui.PlaybackUiState
 import com.resuma.mp3player.ui.formatDurationShort
-import com.resuma.mp3player.ui.theme.ResumaColors
 import java.util.Locale
 
 fun folderIconForName(folderName: String): ImageVector {
@@ -69,8 +70,9 @@ fun TrackRowItem(
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .heightIn(min = 56.dp)
             .clip(RoundedCornerShape(14.dp))
-            .clickable(onClick = onClick)
+            .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -79,10 +81,10 @@ fun TrackRowItem(
             modifier = Modifier
                 .size(46.dp)
                 .clip(CircleShape)
-                .background(if (isCurrent) ResumaColors.High else ResumaColors.Low)
+                .background(if (isCurrent) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surfaceContainerLow)
                 .border(
                     width = 1.5.dp,
-                    color = if (isCurrent) MaterialTheme.colorScheme.primary.copy(alpha = 0.7f) else ResumaColors.High,
+                    color = if (isCurrent) MaterialTheme.colorScheme.primary.copy(alpha = 0.7f) else MaterialTheme.colorScheme.surfaceContainerHigh,
                     shape = CircleShape
                 ),
             contentAlignment = Alignment.Center
@@ -141,7 +143,7 @@ fun TrackRowItem(
                         .height(3.dp)
                         .clip(RoundedCornerShape(2.dp)),
                     color = MaterialTheme.colorScheme.primary,
-                    trackColor = ResumaColors.High,
+                    trackColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                     strokeCap = StrokeCap.Round
                 )
             }
@@ -170,11 +172,11 @@ fun MiniPlayerBar(
             .clip(RoundedCornerShape(18.dp))
             .border(
                 width = 1.dp,
-                color = ResumaColors.Outline.copy(alpha = 0.8f),
+                color = MaterialTheme.colorScheme.outline.copy(alpha = 0.8f),
                 shape = RoundedCornerShape(18.dp)
             )
-            .clickable(onClick = onExpand),
-        color = ResumaColors.Container,
+            .clickable(role = Role.Button, onClick = onExpand),
+        color = MaterialTheme.colorScheme.surfaceContainer,
         shadowElevation = 6.dp
     ) {
         Column {
@@ -189,7 +191,7 @@ fun MiniPlayerBar(
                     modifier = Modifier
                         .size(40.dp)
                         .clip(RoundedCornerShape(10.dp))
-                        .background(ResumaColors.High),
+                        .background(MaterialTheme.colorScheme.surfaceContainerHigh),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
@@ -253,7 +255,7 @@ fun MiniPlayerBar(
                     .fillMaxWidth()
                     .height(2.5.dp),
                 color = MaterialTheme.colorScheme.primary,
-                trackColor = ResumaColors.High
+                trackColor = MaterialTheme.colorScheme.surfaceContainerHigh
             )
         }
     }

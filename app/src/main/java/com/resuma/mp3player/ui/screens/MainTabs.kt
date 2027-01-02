@@ -57,6 +57,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -71,7 +73,6 @@ import com.resuma.mp3player.ui.components.TrackRowItem
 import com.resuma.mp3player.ui.components.WaveformSeekBar
 import com.resuma.mp3player.ui.components.folderIconForName
 import com.resuma.mp3player.ui.formatDurationShort
-import com.resuma.mp3player.ui.theme.ResumaColors
 
 @Composable
 fun HomeTab(
@@ -105,7 +106,9 @@ fun HomeTab(
                     style = MaterialTheme.typography.headlineMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onBackground,
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier
+                        .weight(1f)
+                        .semantics { heading() }
                 )
                 IconButton(onClick = onRescan) {
                     Icon(
@@ -135,15 +138,15 @@ fun HomeTab(
                         .background(
                             Brush.verticalGradient(
                                 colors = listOf(
-                                    Color(0xFF282034),
-                                    ResumaColors.Container,
-                                    Color(0xFF1A1522)
+                                    MaterialTheme.colorScheme.surfaceContainerHigh,
+                                    MaterialTheme.colorScheme.surfaceContainer,
+                                    MaterialTheme.colorScheme.surfaceContainerLow
                                 )
                             )
                         )
                         .border(
                             width = 1.dp,
-                            color = ResumaColors.Outline.copy(alpha = 0.85f),
+                            color = MaterialTheme.colorScheme.outline.copy(alpha = 0.85f),
                             shape = RoundedCornerShape(22.dp)
                         )
                         .clickable {
@@ -259,8 +262,8 @@ fun HomeTab(
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp, vertical = 8.dp)
                         .clip(RoundedCornerShape(20.dp))
-                        .background(ResumaColors.Container)
-                        .border(1.dp, ResumaColors.Outline, RoundedCornerShape(20.dp))
+                        .background(MaterialTheme.colorScheme.surfaceContainer)
+                        .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(20.dp))
                         .padding(20.dp)
                 ) {
                     Text(
@@ -331,8 +334,8 @@ private fun QuickFolderTile(
         modifier = Modifier
             .width(114.dp)
             .clip(RoundedCornerShape(16.dp))
-            .background(ResumaColors.Container)
-            .border(1.dp, ResumaColors.Outline.copy(alpha = 0.7f), RoundedCornerShape(16.dp))
+            .background(MaterialTheme.colorScheme.surfaceContainer)
+            .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.7f), RoundedCornerShape(16.dp))
             .clickable(onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
@@ -440,7 +443,7 @@ fun FoldersTab(
                 OutlinedButton(
                     onClick = onAddSafFolder,
                     shape = CircleShape,
-                    border = androidx.compose.foundation.BorderStroke(1.dp, ResumaColors.Outline)
+                    border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.CreateNewFolder,
@@ -476,9 +479,9 @@ private fun FolderCardRow(
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 5.dp)
             .clip(RoundedCornerShape(18.dp))
-            .border(1.dp, ResumaColors.Outline.copy(alpha = 0.65f), RoundedCornerShape(18.dp))
+            .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.65f), RoundedCornerShape(18.dp))
             .clickable(onClick = onClick),
-        color = ResumaColors.Container
+        color = MaterialTheme.colorScheme.surfaceContainer
     ) {
         Column(modifier = Modifier.padding(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -486,7 +489,7 @@ private fun FolderCardRow(
                     modifier = Modifier
                         .size(42.dp)
                         .clip(RoundedCornerShape(12.dp))
-                        .background(ResumaColors.High),
+                        .background(MaterialTheme.colorScheme.surfaceContainerHigh),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
@@ -539,7 +542,7 @@ private fun FolderCardRow(
                     .height(3.5.dp)
                     .clip(RoundedCornerShape(2.dp)),
                 color = MaterialTheme.colorScheme.primary,
-                trackColor = ResumaColors.High,
+                trackColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                 strokeCap = StrokeCap.Round
             )
         }
@@ -582,10 +585,10 @@ fun AllTracksTab(
             singleLine = true,
             shape = RoundedCornerShape(16.dp),
             colors = OutlinedTextFieldDefaults.colors(
-                focusedContainerColor = ResumaColors.Container,
-                unfocusedContainerColor = ResumaColors.Container,
+                focusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
                 focusedBorderColor = MaterialTheme.colorScheme.primary,
-                unfocusedBorderColor = ResumaColors.Outline,
+                unfocusedBorderColor = MaterialTheme.colorScheme.outline,
                 focusedTextColor = MaterialTheme.colorScheme.onSurface,
                 unfocusedTextColor = MaterialTheme.colorScheme.onSurface
             ),
@@ -623,7 +626,7 @@ fun SettingsTab(
     val chipColors = FilterChipDefaults.filterChipColors(
         selectedContainerColor = MaterialTheme.colorScheme.primary,
         selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
-        containerColor = ResumaColors.Container,
+        containerColor = MaterialTheme.colorScheme.surfaceContainer,
         labelColor = MaterialTheme.colorScheme.onSurfaceVariant
     )
 
@@ -831,7 +834,7 @@ fun SettingsTab(
                     onClick = { onUnhideFolder(folder.folderPath) },
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(14.dp),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, ResumaColors.Outline)
+                    border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
                 ) {
                     Text("Restore ${folder.folderName}", color = MaterialTheme.colorScheme.primary)
                 }
@@ -846,8 +849,8 @@ private fun SettingsCard(content: @Composable () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(18.dp))
-            .background(ResumaColors.Container)
-            .border(1.dp, ResumaColors.Outline.copy(alpha = 0.65f), RoundedCornerShape(18.dp))
+            .background(MaterialTheme.colorScheme.surfaceContainer)
+            .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.65f), RoundedCornerShape(18.dp))
             .padding(16.dp)
     ) {
         content()

@@ -46,7 +46,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.resuma.mp3player.ui.theme.ResumaColors
 import kotlin.math.abs
 import kotlin.math.sin
 import kotlin.random.Random
@@ -75,7 +74,7 @@ fun WaveformSeekBar(
     barCount: Int = if (compact) 46 else 56,
     height: Dp = if (compact) 28.dp else 64.dp,
     activeColor: Color = MaterialTheme.colorScheme.primary,
-    inactiveColor: Color = ResumaColors.WaveformInactive
+    inactiveColor: Color = MaterialTheme.colorScheme.outlineVariant
 ) {
     val bars = remember(seed, barCount) { generateWaveformBars(seed, barCount) }
     var isDragging by remember { mutableStateOf(false) }
@@ -184,15 +183,15 @@ fun ConcentricRippleArtwork(
             .background(
                 Brush.radialGradient(
                     colors = listOf(
-                        Color(0xFF281E38),
-                        ResumaColors.Low,
-                        Color(0xFF130F18)
+                        MaterialTheme.colorScheme.surfaceContainerHigh,
+                        MaterialTheme.colorScheme.surfaceContainerLow,
+                        MaterialTheme.colorScheme.surface
                     )
                 )
             )
             .border(
                 width = 1.dp,
-                color = ResumaColors.Outline.copy(alpha = 0.7f),
+                color = MaterialTheme.colorScheme.outline.copy(alpha = 0.7f),
                 shape = RoundedCornerShape(24.dp)
             ),
         contentAlignment = Alignment.Center

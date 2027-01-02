@@ -51,6 +51,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -68,7 +69,6 @@ import com.resuma.mp3player.ui.screens.FoldersTab
 import com.resuma.mp3player.ui.screens.HomeTab
 import com.resuma.mp3player.ui.screens.NowPlayingScreen
 import com.resuma.mp3player.ui.screens.SettingsTab
-import com.resuma.mp3player.ui.theme.ResumaColors
 import com.resuma.mp3player.ui.theme.ResumaTheme
 
 class MainActivity : ComponentActivity() {
@@ -163,9 +163,9 @@ private fun ResumaRootApp(viewModel: PlayerViewModel) {
         }
     }
 
-    var selectedTab by remember { mutableIntStateOf(0) }
-    var selectedFolderPath by remember { mutableStateOf<String?>(null) }
-    var showNowPlaying by remember { mutableStateOf(false) }
+    var selectedTab by rememberSaveable { mutableIntStateOf(0) }
+    var selectedFolderPath by rememberSaveable { mutableStateOf<String?>(null) }
+    var showNowPlaying by rememberSaveable { mutableStateOf(false) }
 
     if (!hasAudioPermission) {
         Column(
@@ -246,7 +246,7 @@ private fun ResumaRootApp(viewModel: PlayerViewModel) {
     val navItemColors = NavigationBarItemDefaults.colors(
         selectedIconColor = MaterialTheme.colorScheme.primary,
         selectedTextColor = MaterialTheme.colorScheme.primary,
-        indicatorColor = ResumaColors.High.copy(alpha = 0.6f),
+        indicatorColor = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.6f),
         unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
         unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
     )
@@ -263,9 +263,9 @@ private fun ResumaRootApp(viewModel: PlayerViewModel) {
                     onSkipBack = { viewModel.skipBackward() },
                     onSkipForward = { viewModel.skipForward() }
                 )
-                HorizontalDivider(thickness = 0.75.dp, color = ResumaColors.High)
+                HorizontalDivider(thickness = 0.75.dp, color = MaterialTheme.colorScheme.surfaceContainerHigh)
                 NavigationBar(
-                    containerColor = ResumaColors.Low,
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
                     tonalElevation = 0.dp
                 ) {
                     NavigationBarItem(
@@ -363,7 +363,7 @@ private fun ResumaRootApp(viewModel: PlayerViewModel) {
                     viewModel.dismissUpdateDialog()
                 }
             },
-            containerColor = ResumaColors.Container,
+            containerColor = MaterialTheme.colorScheme.surfaceContainer,
             title = {
                 Text(
                     text = "Resuma v${availableUpdate.versionName} Available",
@@ -387,7 +387,7 @@ private fun ResumaRootApp(viewModel: PlayerViewModel) {
                                     .height(6.dp)
                                     .clip(RoundedCornerShape(3.dp)),
                                 color = MaterialTheme.colorScheme.primary,
-                                trackColor = ResumaColors.High,
+                                trackColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                                 strokeCap = StrokeCap.Round
                             )
                             Text(
@@ -402,7 +402,7 @@ private fun ResumaRootApp(viewModel: PlayerViewModel) {
                                     .height(6.dp)
                                     .clip(RoundedCornerShape(3.dp)),
                                 color = MaterialTheme.colorScheme.primary,
-                                trackColor = ResumaColors.High
+                                trackColor = MaterialTheme.colorScheme.surfaceContainerHigh
                             )
                         }
                     } else if (!updateState.statusMessage.isNullOrBlank()) {

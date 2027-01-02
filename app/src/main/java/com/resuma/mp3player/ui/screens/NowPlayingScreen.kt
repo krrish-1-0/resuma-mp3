@@ -77,7 +77,6 @@ import com.resuma.mp3player.ui.extractAudioFormat
 import com.resuma.mp3player.ui.formatDuration
 import com.resuma.mp3player.ui.formatDurationShort
 import com.resuma.mp3player.ui.formatSpeed
-import com.resuma.mp3player.ui.theme.ResumaColors
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -121,9 +120,9 @@ fun NowPlayingScreen(
             .background(
                 Brush.verticalGradient(
                     colors = listOf(
-                        Color(0xFF1A1423),
-                        ResumaColors.Surface,
-                        ResumaColors.Surface
+                        MaterialTheme.colorScheme.surfaceContainerLow,
+                        MaterialTheme.colorScheme.surface,
+                        MaterialTheme.colorScheme.surface
                     )
                 )
             )
@@ -171,7 +170,7 @@ fun NowPlayingScreen(
                     DropdownMenu(
                         expanded = showOverflowMenu,
                         onDismissRequest = { showOverflowMenu = false },
-                        containerColor = ResumaColors.Container
+                        containerColor = MaterialTheme.colorScheme.surfaceContainer
                     ) {
                         DropdownMenuItem(
                             text = {
@@ -284,7 +283,7 @@ fun NowPlayingScreen(
                 Surface(
                     onClick = onToggleAbLoop,
                     shape = CircleShape,
-                    color = ResumaColors.High
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh
                 ) {
                     val label = if (state.loopPointBMs == null) {
                         "Loop A: ${formatDurationShort(state.loopPointAMs)} · Tap to set B"
@@ -375,8 +374,8 @@ fun NowPlayingScreen(
                     .fillMaxWidth()
                     .height(52.dp)
                     .clip(RoundedCornerShape(26.dp))
-                    .background(ResumaColors.Container)
-                    .border(1.dp, ResumaColors.Outline.copy(alpha = 0.75f), RoundedCornerShape(26.dp))
+                    .background(MaterialTheme.colorScheme.surfaceContainer)
+                    .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.75f), RoundedCornerShape(26.dp))
                     .padding(horizontal = 10.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -448,7 +447,7 @@ fun NowPlayingScreen(
         val speeds = listOf(0.75f, 1.0f, 1.25f, 1.5f, 1.75f, 2.0f, 2.5f)
         AlertDialog(
             onDismissRequest = { showSpeedDialog = false },
-            containerColor = ResumaColors.Container,
+            containerColor = MaterialTheme.colorScheme.surfaceContainer,
             title = { Text("Playback Speed", color = MaterialTheme.colorScheme.onSurface) },
             text = {
                 Column {
@@ -480,7 +479,7 @@ fun NowPlayingScreen(
     if (showSleepDialog) {
         AlertDialog(
             onDismissRequest = { showSleepDialog = false },
-            containerColor = ResumaColors.Container,
+            containerColor = MaterialTheme.colorScheme.surfaceContainer,
             title = { Text("Sleep Timer", color = MaterialTheme.colorScheme.onSurface) },
             text = {
                 Column {
@@ -519,7 +518,7 @@ fun NowPlayingScreen(
     if (showBookmarksSheet) {
         ModalBottomSheet(
             onDismissRequest = { showBookmarksSheet = false },
-            containerColor = ResumaColors.Low
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
         ) {
             Column(
                 modifier = Modifier
@@ -560,7 +559,7 @@ fun NowPlayingScreen(
                                     showBookmarksSheet = false
                                 },
                                 shape = RoundedCornerShape(14.dp),
-                                color = ResumaColors.Container,
+                                color = MaterialTheme.colorScheme.surfaceContainer,
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .padding(vertical = 4.dp)
@@ -608,7 +607,7 @@ fun NowPlayingScreen(
     if (showQueueSheet) {
         ModalBottomSheet(
             onDismissRequest = { showQueueSheet = false },
-            containerColor = ResumaColors.Low
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
         ) {
             Column(
                 modifier = Modifier
@@ -652,7 +651,7 @@ fun NowPlayingScreen(
     if (showAddBookmarkDialog) {
         AlertDialog(
             onDismissRequest = { showAddBookmarkDialog = false },
-            containerColor = ResumaColors.Container,
+            containerColor = MaterialTheme.colorScheme.surfaceContainer,
             title = { Text("Bookmark at ${formatDurationShort(state.positionMs)}") },
             text = {
                 OutlinedTextField(
